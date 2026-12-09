@@ -39,6 +39,8 @@ curl "https://faapi.jwhsolutions.co.uk/api/League/{divisionId}"
 - 📈 **Form Guide** — a team's last 5 results (W/D/L)
 - 🏆 **League Tables** — full standings, plus a 3-team "snapshot" centred on any team
 - 👤 **Player Stats** — appearances, goals, assists, and cards by FA player ID
+- 📊 **Season Stat Leaders** — a division's statLeaders table for any season: apps, goals, assists and the rest, keyed by FA person id
+- 🧾 **Per-match Stat Lines** — the "Additional Stats" table off each fixture page: scorers with minutes, assists, cards, subs
 - 🌐 **Headless-browser scraping** — pages are fetched with real Chromium via [Playwright](https://playwright.dev/dotnet/), which gets past the Cloudflare TLS fingerprinting that blocks plain HTTP clients
 - ⚡ **Built-in caching** — responses cached in memory (30 min) to keep things fast and be kind to the FA's servers
 - 🛡️ **Rate limiting & resilience** — per-IP rate limiting and Polly retry policies out of the box
@@ -80,6 +82,17 @@ All endpoints are `GET` and return JSON. Full interactive documentation is avail
 | Endpoint | Description |
 |---|---|
 | `/api/Player/{faPlayerId}` | Player statistics — appearances, goals, assists, and cards |
+
+### Statistics
+
+| Endpoint | Description |
+|---|---|
+| `/api/Statistics/{divisionId}?season={season}` | Season stat leaders for a division — every row of the site's `statLeaders` table, with the FA person id for stable matching |
+| `/api/FixtureStats/{fixtureId}` | One fixture's "Additional Stats" lines — time, team, player, stat, value |
+
+`/api/Results/{divisionId}` also carries `fixtureId` on every row, so a result can be joined to its per-match stats without a second lookup.
+
+> **About `{season}` for statistics:** pass the same label the other endpoints take (`"2026-27"`). The statLeaders page needs FullTime's numeric season id, so the service reads it from the division page's season dropdown and caches the mapping.
 
 > **About `{season}`:** the value is passed straight through to FA Full-Time as its `selectedSeason` query parameter, so use the same season ID that appears in the season dropdown on the corresponding Full-Time page. Omit the `/season/{season}` segment to get the current season.
 

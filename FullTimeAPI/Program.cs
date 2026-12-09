@@ -57,6 +57,8 @@ builder.Services.AddScoped<IResultsService, ResultsService>();
 builder.Services.AddScoped<ILeagueService, LeagueService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IPlayerService, PlayerService>();
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();
+builder.Services.AddScoped<IFixtureStatsService, FixtureStatsService>();
 
 builder.Services.AddLogging();
 

@@ -9,5 +9,6 @@
         public string AwayScore { get; set; }
         public string AwayTeam { get; set; }
         public string Division { get; set; }
+        public string FixtureId { get; set; }
     }
 }

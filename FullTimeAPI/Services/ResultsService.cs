@@ -1,5 +1,6 @@
 ﻿using FullTimeAPI.Models;
 using FullTimeAPI.Services.Interfaces;
+using System.Text.RegularExpressions;
 using HtmlAgilityPack;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -270,6 +271,16 @@ namespace FullTimeAPI.Services
                 var fixtureDateTime = Helpers.NormalizeText(item.SelectSingleNode(".//div[@class='datetime-col']")?.InnerText ?? string.Empty);
                 var homeTeam = Helpers.NormalizeText(item.SelectSingleNode(".//div[@class='home-team-col flex middle right']")?.InnerText ?? string.Empty);
                 var awayTeam = Helpers.NormalizeText(item.SelectSingleNode(".//div[@class='road-team-col flex middle left']")?.InnerText ?? string.Empty);
+                // The row carries a link whose href names the fixture; displayFixture.html
+                // needs that id to fetch the per-match stats.
+                var fixtureId = string.Empty;
+                var fixtureLink = item.SelectSingleNode(".//a[contains(@href,'FixtureID=')]");
+                if (fixtureLink != null)
+                {
+                    var fixtureMatch = Regex.Match(fixtureLink.GetAttributeValue("href", string.Empty), @"FixtureID=(\d+)");
+                    if (fixtureMatch.Success) fixtureId = fixtureMatch.Groups[1].Value;
+                }
+
                 var rawScore = Helpers.NormalizeText(item.SelectSingleNode(".//div[@class='score-col']")?.InnerText ?? string.Empty);
                 var division = Helpers.NormalizeText(item.SelectSingleNode(".//div[@class='fg-col']")?.InnerText ?? string.Empty);
 
@@ -291,7 +302,8 @@ namespace FullTimeAPI.Services
                     Score = rawScore,
                     HomeScore = homeScore,
                     AwayScore = awayScore,
-                    Division = division
+                    Division = division,
+                    FixtureId = fixtureId
                 };
             }
             catch (Exception ex)
